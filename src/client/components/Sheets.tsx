@@ -63,7 +63,8 @@ export function HelpSheet({ leash, par, onClose }: { leash: number; par: number;
           <strong>Walk.</strong> Tap or drag to squares next to your dog. Tap further away and the dog takes the short way there.
         </li>
         <li>
-          <strong>Sniff.</strong> Walking <em>beside</em> a thing sniffs it once. The badge shows its points.
+          <strong>Sniff.</strong> Stepping on a square that touches a thing (above, below, left or right) sniffs it once. The badge shows its
+          points.
         </li>
         <li>
           <strong>Mind the leash.</strong> You have {leash} steps today. Mud costs 2. Faded squares are too far to make it home in time.

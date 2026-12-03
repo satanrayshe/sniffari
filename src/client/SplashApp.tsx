@@ -69,9 +69,12 @@ export function SplashApp(): ReactElement {
                 {mine.rank ? `, #${mine.rank} today` : ''}.
               </p>
             ) : (
-              <p className="splash-line">
-                {p.objects.length} things to sniff, a {p.leash}-step leash. Best walk: {p.par} points.
-              </p>
+              <>
+                <p className="splash-line">Walk beside things to sniff them. Get home before the leash runs out.</p>
+                <p className="splash-crowd">
+                  {p.objects.length} things · {p.leash}-step leash · best walk {p.par} points
+                </p>
+              </>
             )}
             <p className="splash-crowd">
               {state && state.stats.walkers > 0
