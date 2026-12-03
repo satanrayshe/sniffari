@@ -361,16 +361,16 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
               dragging.current = false;
             }}
           />
-          {tip && (
-            <div className={`tip tip--${tip}`} role="note">
-              <p>{TIP_TEXT[tip]}</p>
-              <button className="btn btn--link" onClick={() => setTip(null)}>
-                Got it
-              </button>
-            </div>
-          )}
         </div>
-        <p className="status" aria-live="polite">
+        {tip && (
+          <div className="tip" role="note">
+            <p>{TIP_TEXT[tip]}</p>
+            <button className="btn btn--link" onClick={() => setTip(null)}>
+              Got it
+            </button>
+          </div>
+        )}
+        <p className={tip ? 'status sr-only' : 'status'} aria-live="polite">
           {message ||
             (done
               ? 'Your walk is in. Come back tomorrow for a new neighbourhood.'
