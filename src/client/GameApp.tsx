@@ -89,7 +89,7 @@ export function GameApp(): ReactElement {
   return <Play initial={state} />;
 }
 
-function Play({ initial }: { initial: StateResponse }): ReactElement {
+export function Play({ initial }: { initial: StateResponse }): ReactElement {
   const puzzle: PublicPuzzle = initial.puzzle;
   const dog = initial.dog;
   const date = puzzle.date;
@@ -378,7 +378,11 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
           {message ||
             (done
               ? 'Your walk is in. Come back tomorrow for a new neighbourhood.'
-              : `${left} steps left · home is ${walk.homeSteps} ${walk.homeSteps === 1 ? 'step' : 'steps'} away`)}
+              : walk.path.length < 2
+                ? `${dog.name} is ready by the door with ${left} steps of leash.`
+                : r.atHome
+                  ? `Home with ${r.score} points. Finish, or keep walking.`
+                  : `${left} steps left · home is ${walk.homeSteps} ${walk.homeSteps === 1 ? 'step' : 'steps'} away`)}
         </p>
       </main>
 
