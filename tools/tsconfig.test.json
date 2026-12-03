@@ -1,0 +1,19 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "../dist/types/tests",
+    "tsBuildInfoFile": "../dist/types/tests/tsconfig.tsbuildinfo",
+    "types": [
+      "node"
+    ],
+    "rootDir": "..",
+    "exactOptionalPropertyTypes": false
+  },
+  "include": [
+    "../tests/**/*",
+    "../tools/**/*.ts",
+    "../src/shared/**/*",
+    "../src/server/core/**/*"
+  ],
+  "exclude": []
+}
