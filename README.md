@@ -40,6 +40,10 @@ The map is generated from the date, so everyone in the community walks the same 
 
 A new walk is posted automatically every day at 00:00 UTC. Earlier posts stay playable; finishing one counts for that day's leaderboard but not for your streak.
 
+## Name tomorrow's dog
+
+Every day's dog has a name, and the community picks it. Leave a top-level comment on today's post that is just a name (one to three words, letters only). At 00:00 UTC the top-voted name becomes the dog for the next walk, shown in the game as "named by u/you". Days without a usable name get one from a built-in list. If the winning comment is deleted or removed by a moderator, the name goes with it.
+
 ## After your walk
 
 - **Your result:** score against the perfect walk, steps used, time, rank and how many walkers you out-sniffed.
@@ -54,6 +58,7 @@ You can play without logging in. Log in to save the walk, join the leaderboard a
 ## For moderators
 
 - Install the app on a subreddit. It posts today's walk straight away and then one walk every day at 00:00 UTC. Each post gets a pinned results comment from the app.
+- Dog names come from the top-voted top-level comment that is just a name. Removing that comment (or the author deleting it) removes the name.
 - Subreddit menu: **Sniffari: open today's walk** (posts it now if needed) and **Sniffari: post today's walk again** (a second post for the same map and leaderboard).
 - Setting **Post a new walk every day at 00:00 UTC** turns the daily post off or on.
 - The app sets user flair only for players who switch it on, and needs its usual moderator permissions for that.

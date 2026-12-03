@@ -1,5 +1,6 @@
 // Request and response shapes between the web view and the server.
 
+import type { DogName } from './names.ts';
 import type { PublicPuzzle } from './puzzle.ts';
 
 export type ErrorResponse = { type: 'error'; message: string };
@@ -42,6 +43,8 @@ export type StateResponse = {
   me: Me;
   mine: MyWalk | null;
   stats: DayStats;
+  /** Today's dog, named by the community (or from the list). */
+  dog: DogName;
 };
 
 export type FinishRequest = { path: number[] };

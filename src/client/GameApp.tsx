@@ -91,6 +91,7 @@ export function GameApp(): ReactElement {
 
 function Play({ initial }: { initial: StateResponse }): ReactElement {
   const puzzle: PublicPuzzle = initial.puzzle;
+  const dog = initial.dog;
   const date = puzzle.date;
   const [me, setMe] = useState<Me>(initial.me);
   const [stats, setStats] = useState<DayStats>(initial.stats);
@@ -180,7 +181,7 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
           .map((i) => puzzle.objects[i])
           .filter((o) => o !== undefined)
           .map((o) => `${OBJECT_INFO[o.kind].name.toLowerCase()} +${OBJECT_INFO[o.kind].value}`);
-        setMessage(`Sniffed ${names.join(', ')}. ${ev.result.score} points, ${left} steps left.`);
+        setMessage(`${dog.name} sniffed the ${names.join(' and the ')}. ${ev.result.score} points, ${left} steps left.`);
         track.progress(ev.result.score, puzzle.par);
         showTip('sniff');
         setSniffing(true);
@@ -199,7 +200,7 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
       }
       if (!ev.result.atHome && left > 0 && left <= 4 && ev.kind === 'step') showTip('leash');
     },
-    [puzzle, me.loggedIn, tip, showTip],
+    [puzzle, me.loggedIn, tip, showTip, dog.name],
   );
 
   const onCellDown = useCallback(
@@ -329,7 +330,7 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
 
       <section className="meters" aria-label="Walk status">
         <div className="meter-score">
-          <span className="label">Sniffs</span>
+          <span className="label">{dog.name}'s sniffs</span>
           <strong>{r.score}</strong>
           <span className="of">/ {puzzle.par} best</span>
         </div>
@@ -416,11 +417,12 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
         </p>
       )}
 
-      {help && <HelpSheet leash={puzzle.leash} par={puzzle.par} onClose={() => setHelp(false)} />}
+      {help && <HelpSheet leash={puzzle.leash} par={puzzle.par} dog={dog} onClose={() => setHelp(false)} />}
       {confirm && <ConfirmFinish score={r.score} par={puzzle.par} onKeep={() => setConfirm(false)} onFinish={() => void finish(true)} />}
       {showResult && mine && (
         <ResultSheet
           puzzle={puzzle}
+          dog={dog}
           mine={mine}
           me={me}
           stats={stats}

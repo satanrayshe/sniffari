@@ -223,7 +223,9 @@ test('the results thread is created on demand if it is missing', async () => {
 test('post text tells old-Reddit readers what the game is', () => {
   const p = generatePuzzle(DATE);
   assert.equal(postTitle(p), `Sniffari #${p.number}: ${p.title}`);
-  const text = fallbackText(p);
+  const text = fallbackText(p, { name: 'Biscuit', by: 'alice', source: 'comment' });
+  assert.match(text, /Today's dog is Biscuit \(named by u\/alice\)/);
+  assert.match(text, /Name tomorrow's dog/);
   assert.match(text, new RegExp(`${p.leash}-step leash`));
   assert.match(text, /reddit\.com to play/);
 });

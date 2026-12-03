@@ -14,6 +14,7 @@ import { createRoot } from 'react-dom/client';
 import { FakeStore } from '../../tests/fake-store.ts';
 import { finishWalk, getResults, getState, loadPuzzle, markStart, type GameCtx } from '../../src/server/core/game.ts';
 import { registerPost } from '../../src/server/core/posts.ts';
+import { setDogName } from '../../src/server/core/dognames.ts';
 import { utcDate } from '../../src/shared/dates.ts';
 import { isWalkable, type Puzzle } from '../../src/shared/puzzle.ts';
 import { createRng, hashString } from '../../src/shared/rng.ts';
@@ -83,6 +84,7 @@ function sampleWalk(p: Puzzle, seed: number): number[] {
 async function seed(): Promise<Puzzle> {
   const p = await loadPuzzle(store, date);
   await registerPost(store, 't3_preview', date);
+  await setDogName(store, date, { name: 'Mochi', by: 'sample_pickle', source: 'comment', commentId: 't1_sample' });
   const count = Number(params.get('players') ?? 14);
   for (let i = 0; i < count; i++) {
     const who = { userId: `t2_s${i}`, username: SAMPLE_NAMES[i % SAMPLE_NAMES.length] as string };

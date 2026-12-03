@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { navigateTo, showShareSheet, showToast } from '@devvit/web/client';
 import type { ArchiveEntry, DayStats, Me, MyWalk, ResultsResponse } from '../../shared/api.ts';
 import { formatShort, weekdayName } from '../../shared/dates.ts';
+import type { DogName } from '../../shared/names.ts';
 import { OBJECT_INFO, type PublicPuzzle } from '../../shared/puzzle.ts';
 import { formatSecs, rating, shareText } from '../../shared/share.ts';
 import { api } from '../lib/api.ts';
@@ -16,6 +17,7 @@ type Tab = 'crowd' | 'top' | 'perfect';
 
 type Props = {
   puzzle: PublicPuzzle;
+  dog: DogName;
   mine: MyWalk;
   me: Me;
   stats: DayStats;
@@ -188,7 +190,7 @@ export function ResultSheet(props: Props): ReactElement {
       <div className="result-scroll">
         <header className="result-head">
           <p className="eyebrow">
-            Sniffari #{puzzle.number} · {puzzle.title}
+            Sniffari #{puzzle.number} · {puzzle.title} · {props.dog.name}'s walk
           </p>
           {r.paws === 5 && (
             <div className="burst" aria-hidden="true">
@@ -366,6 +368,12 @@ export function ResultSheet(props: Props): ReactElement {
               </span>
               <span>Show my streak as user flair in r/{props.subreddit}</span>
             </button>
+          )}
+          {isToday && (
+            <p className="name-call">
+              <strong>Name tomorrow's dog.</strong> Leave a comment on this post that is just a name. The top-voted name at 00:00 UTC
+              walks tomorrow.
+            </p>
           )}
           <p className="next-walk">
             {isToday ? `A new neighbourhood in ${untilText(props.msToNext)}.` : "Today's walk is in a newer post."}

@@ -63,6 +63,12 @@ export function SplashApp(): ReactElement {
               #{p.number} · {p.title}
               {state && !state.isToday ? ` (${formatShort(p.date)})` : ''}
             </p>
+            {state && (
+              <p className="splash-dog">
+                Today's dog: <strong>{state.dog.name}</strong>
+                {state.dog.by ? `, named by u/${state.dog.by}` : ''}
+              </p>
+            )}
             {mine ? (
               <p className="splash-line">
                 You scored <strong>{mine.score}</strong> of {p.par}: {rating(mine.score, p.par).label.toLowerCase()}

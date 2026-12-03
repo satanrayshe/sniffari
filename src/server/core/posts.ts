@@ -2,7 +2,9 @@
 // be tested without Reddit.
 
 import { formatLong, walkNumber } from '../../shared/dates.ts';
+import type { DogName } from '../../shared/names.ts';
 import type { Puzzle } from '../../shared/puzzle.ts';
+import { getDogName } from './dognames.ts';
 import { loadPuzzle } from './game.ts';
 import { K, type Store } from './store.ts';
 
@@ -17,22 +19,26 @@ export function postTitle(p: Puzzle): string {
   return `Sniffari #${p.number}: ${p.title}`;
 }
 
-export function fallbackText(p: Puzzle): string {
+export function fallbackText(p: Puzzle, dog: DogName): string {
   return [
     `**Sniffari #${p.number}**, ${formatLong(p.date)}: ${p.title.toLowerCase()}.`,
     '',
+    `Today's dog is ${dog.name}${dog.by ? ` (named by u/${dog.by})` : ''}.`,
+    '',
     `Today's neighbourhood is ${p.size}x${p.size} with ${p.objects.length} things to sniff and a ${p.leash}-step leash. ` +
       `Walk beside things to sniff them, get home before the leash runs out. The perfect walk scores ${p.par}.`,
+    '',
+    "Name tomorrow's dog: leave a top-level comment that is just a name. The top-voted name at 00:00 UTC walks tomorrow.",
     '',
     'Open this post in the Reddit app or on reddit.com to play.',
   ].join('\n');
 }
 
 export const RESULTS_COMMENT = [
-  '**Results thread.** Finished today\'s walk? Tap **Comment my result** in the game to reply here with your score.',
+  "**Results thread.** Finished today's walk? Tap **Comment my result** in the game to reply here with your score.",
   'It posts from your account, only when you tap, and never shows your route.',
   '',
-  'Tactics and "how did you get that?" talk welcome in the other comments.',
+  "Name tomorrow's dog with a top-level comment that is just a name: the top-voted one walks tomorrow. Tactics talk welcome too.",
 ].join('\n');
 
 export type PostOutcome = { postId: string | null; created: boolean };
@@ -55,7 +61,7 @@ export async function postDay(store: Store, port: RedditPort, date: string, opts
       title: postTitle(puzzle),
       date,
       number: walkNumber(date),
-      fallback: fallbackText(puzzle),
+      fallback: fallbackText(puzzle, await getDogName(store, date)),
     });
   } catch (err) {
     // Let the next run (or a moderator) try again.

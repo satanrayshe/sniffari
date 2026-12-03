@@ -1,6 +1,7 @@
 // Help sheet and the "finish now?" check.
 
 import { useEffect, useRef, type ReactElement, type ReactNode } from 'react';
+import type { DogName } from '../../shared/names.ts';
 import { OBJECT_INFO, OBJECT_KINDS } from '../../shared/puzzle.ts';
 import { Doormat, Thing } from './Art.tsx';
 
@@ -55,7 +56,17 @@ function Mini({ children }: { children: ReactNode }): ReactElement {
   );
 }
 
-export function HelpSheet({ leash, par, onClose }: { leash: number; par: number; onClose: () => void }): ReactElement {
+export function HelpSheet({
+  leash,
+  par,
+  dog,
+  onClose,
+}: {
+  leash: number;
+  par: number;
+  dog: DogName;
+  onClose: () => void;
+}): ReactElement {
   return (
     <Sheet title="How to walk" onClose={onClose}>
       <ol className="rules">
@@ -92,6 +103,12 @@ export function HelpSheet({ leash, par, onClose }: { leash: number; par: number;
           <b>·</b>
         </li>
       </ul>
+      <h3>Today's dog</h3>
+      <p>
+        <strong>{dog.name}</strong>
+        {dog.by ? `, named by u/${dog.by} in yesterday's comments.` : '.'} Name tomorrow's dog: leave a comment on today's post that is
+        just a name. The top-voted name at 00:00 UTC walks tomorrow.
+      </p>
       <p className="fine">
         One finished walk a day counts for the leaderboard and your streak. A new neighbourhood appears every day at 00:00 UTC.
         Keys: arrows walk, Backspace undoes, H heads home, Enter finishes.

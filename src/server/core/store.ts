@@ -56,4 +56,8 @@ export const K = {
   postLocks: 'postlocks',
   /** zset date -> walk number, every date that has a post */
   days: 'days',
+  /** hash date -> DogName JSON (community-picked names only) */
+  names: 'names',
+  /** hash commentId -> date, so a deleted comment can take its name with it */
+  nameComments: 'names:comments',
 } as const;

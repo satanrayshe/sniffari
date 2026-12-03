@@ -16,6 +16,7 @@ import { generatePuzzle } from '../../shared/generator.ts';
 import { toPublic, type Puzzle } from '../../shared/puzzle.ts';
 import { advanceStreak, liveStreak, type Streak } from '../../shared/streak.ts';
 import { evaluateWalk } from '../../shared/walk.ts';
+import { getDogName } from './dognames.ts';
 import { K, KEEP_SECONDS, type Store } from './store.ts';
 
 export type Player = { userId: string | null; username: string | null };
@@ -208,6 +209,7 @@ export async function getState(ctx: GameCtx, date: string, player: Player): Prom
     me: await meFor(ctx, player),
     mine,
     stats: await dayStats(ctx.store, date),
+    dog: await getDogName(ctx.store, date),
   };
 }
 
