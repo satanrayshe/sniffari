@@ -1,5 +1,6 @@
 import type {
   FinishResponse,
+  FlairResponse,
   ResultsResponse,
   ShareResponse,
   SimpleResponse,
@@ -39,4 +40,5 @@ export const api = {
   results: (reveal: boolean): Promise<ResultsResponse> => call(`/api/results${reveal ? '?reveal=1' : ''}`),
   share: (): Promise<ShareResponse> => call('/api/share', post({})),
   subscribe: (): Promise<SimpleResponse> => call('/api/subscribe', post({})),
+  flair: (on: boolean): Promise<FlairResponse> => call('/api/flair', post({ on })),
 };

@@ -76,6 +76,7 @@ export function ResultSheet(props: Props): ReactElement {
   const [shared, setShared] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [joined, setJoined] = useState(false);
+  const [flair, setFlair] = useState(me.flair);
 
   useEffect(() => {
     let alive = true;
@@ -136,6 +137,20 @@ export function ResultSheet(props: Props): ReactElement {
       if (res.ok) track.action('join_community');
     } catch {
       showToast('Could not join right now.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const toggleFlair = async (): Promise<void> => {
+    setBusy(true);
+    try {
+      const res = await api.flair(!flair);
+      setFlair(res.flair);
+      showToast(res.message);
+      if (res.ok) track.action(res.flair ? 'flair_on' : 'flair_off');
+    } catch {
+      showToast('Could not change your flair right now.');
     } finally {
       setBusy(false);
     }
@@ -317,6 +332,14 @@ export function ResultSheet(props: Props): ReactElement {
               </button>
             )}
           </div>
+          {saved && me.loggedIn && props.subreddit && (
+            <button className="switch" role="switch" aria-checked={flair} onClick={() => void toggleFlair()} disabled={busy}>
+              <span className="switch-track" aria-hidden="true">
+                <span className="switch-knob" />
+              </span>
+              <span>Show my streak as user flair in r/{props.subreddit}</span>
+            </button>
+          )}
           <p className="next-walk">
             {isToday ? `A new neighbourhood in ${untilText(props.msToNext)}.` : "Today's walk is in a newer post."}
           </p>

@@ -1,13 +1,15 @@
 import { Hono } from 'hono';
 import { context, reddit } from '@devvit/web/server';
 import { isT3 } from '@devvit/web/shared';
-import type { ErrorResponse, ShareResponse, SimpleResponse } from '../../shared/api.ts';
+import type { ErrorResponse, FlairResponse, ShareResponse, SimpleResponse } from '../../shared/api.ts';
 import { weekdayName } from '../../shared/dates.ts';
 import { shareText } from '../../shared/share.ts';
 import { currentPlayer, gameCtx, redditPort, replyAsUser, store } from '../adapters.ts';
 import {
   GameError,
   finishWalk,
+  flairText,
+  setFlairPreference,
   getResults,
   getState,
   loadPuzzle,
@@ -53,11 +55,33 @@ api.post('/start', async (c) => {
   }
 });
 
+async function applyFlair(username: string, streak: number, on: boolean): Promise<void> {
+  const subredditName = context.subredditName;
+  if (!subredditName) return;
+  if (on) {
+    await reddit.setUserFlair({
+      subredditName,
+      username,
+      text: flairText(streak),
+      backgroundColor: '#d9522b',
+      textColor: 'light',
+    });
+  } else {
+    await reddit.removeUserFlair(subredditName, username);
+  }
+}
+
 api.post('/finish', async (c) => {
   try {
     const ctx = gameCtx();
     const body: unknown = await c.req.json().catch(() => null);
-    return c.json(await finishWalk(ctx, await postDate(ctx.now), await currentPlayer(), body));
+    const player = await currentPlayer();
+    const res = await finishWalk(ctx, await postDate(ctx.now), player, body);
+    // Keep an opted-in streak flair up to date.
+    if (res.recorded && res.me.flair && player.username) {
+      await applyFlair(player.username, res.me.streak, true).catch((err: unknown) => console.warn('flair update failed', err));
+    }
+    return c.json(res);
   } catch (err) {
     if (!(err instanceof GameError)) console.error('finish failed', err);
     const message = err instanceof GameError ? err.message : 'Could not save your walk. Try again in a moment.';
@@ -126,5 +150,25 @@ api.post('/subscribe', async (c) => {
   } catch (err) {
     console.error('subscribe failed', err);
     return c.json<SimpleResponse>({ ok: false, message: 'Could not join right now.' });
+  }
+});
+
+// Shows or removes the player's streak as user flair. Only on an explicit tap.
+api.post('/flair', async (c) => {
+  const player = await currentPlayer();
+  if (!player.userId || !player.username) {
+    return c.json<FlairResponse>({ ok: false, message: 'Log in to show a streak flair.', flair: false });
+  }
+  const body: unknown = await c.req.json().catch(() => null);
+  const on = typeof body === 'object' && body !== null && Reflect.get(body, 'on') === true;
+  const ctx = gameCtx();
+  const streak = await streakFor(ctx, player.userId);
+  try {
+    await applyFlair(player.username, streak, on);
+    await setFlairPreference(store, player.userId, on);
+    return c.json<FlairResponse>({ ok: true, message: on ? `Flair set: ${flairText(streak)}` : 'Flair removed.', flair: on });
+  } catch (err) {
+    console.error('flair failed', err);
+    return c.json<FlairResponse>({ ok: false, message: 'This community does not let the app set flair.', flair: !on });
   }
 });

@@ -11,6 +11,8 @@ export type Me = {
   best: number;
   walks: number;
   perfects: number;
+  /** Opted in to a streak flair in this community. */
+  flair: boolean;
 };
 
 export type MyWalk = {
@@ -81,3 +83,5 @@ export type ResultsResponse = {
 export type ShareResponse = { ok: boolean; message: string; text: string };
 
 export type SimpleResponse = { ok: boolean; message: string };
+
+export type FlairResponse = { ok: boolean; message: string; flair: boolean };

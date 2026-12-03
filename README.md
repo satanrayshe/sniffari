@@ -47,7 +47,7 @@ A new walk is posted automatically every day at 00:00 UTC. Earlier posts stay pl
 - **Top dogs:** the day's leaderboard (score, then fewer steps, then faster).
 - **Perfect walk:** one perfect route drawn over yours, shown only after you finish.
 - **Comment my result:** replies to the post's pinned results thread with a spoiler-free line such as `Sniffari #7 (Monday): 13 of 13 sniff points, 20/20 steps. Perfect walk`. It is posted from your account only when you tap it, and you see the exact text first.
-- **Streaks:** finish each day's walk on its day to build a streak.
+- **Streaks:** finish each day's walk on its day to build a streak. You can choose to show it as user flair in the community (off unless you turn it on).
 
 You can play without logging in. Log in to save the walk, join the leaderboard and keep a streak; a walk finished as a guest is saved when you log in.
 
@@ -56,6 +56,7 @@ You can play without logging in. Log in to save the walk, join the leaderboard a
 - Install the app on a subreddit. It posts today's walk straight away and then one walk every day at 00:00 UTC. Each post gets a pinned results comment from the app.
 - Subreddit menu: **Sniffari: open today's walk** (posts it now if needed) and **Sniffari: post today's walk again** (a second post for the same map and leaderboard).
 - Setting **Post a new walk every day at 00:00 UTC** turns the daily post off or on.
+- The app sets user flair only for players who switch it on, and needs its usual moderator permissions for that.
 - The app stores scores and streaks in the subreddit's Redis. Per-player data and daily results expire 30 days after the last write. It makes no outside network requests.
 
 ## How it is built

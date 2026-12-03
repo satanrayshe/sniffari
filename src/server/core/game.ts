@@ -87,19 +87,33 @@ export async function resolvePostDate(
 
 // ---------------------------------------------------------------- players
 
-async function readUser(store: Store, userId: string): Promise<{ streak: Streak; walks: number; perfects: number }> {
+async function readUser(
+  store: Store,
+  userId: string,
+): Promise<{ streak: Streak; walks: number; perfects: number; flair: boolean }> {
   const h = await store.hGetAll(K.user(userId));
   const last = h.last && isDateString(h.last) ? h.last : null;
   return {
     streak: { current: Number(h.streak) || 0, best: Number(h.best) || 0, last },
     walks: Number(h.walks) || 0,
     perfects: Number(h.perfects) || 0,
+    flair: h.flair === '1',
   };
+}
+
+/** The user flair text for a streak. */
+export function flairText(streak: number): string {
+  return streak > 0 ? `Sniffari: ${streak}-day streak` : 'Sniffari walker';
+}
+
+export async function setFlairPreference(store: Store, userId: string, on: boolean): Promise<void> {
+  await store.hSet(K.user(userId), { flair: on ? '1' : '0' });
+  await store.expire(K.user(userId), KEEP_SECONDS);
 }
 
 async function meFor(ctx: GameCtx, player: Player): Promise<Me> {
   if (!player.userId) {
-    return { loggedIn: false, username: null, streak: 0, best: 0, walks: 0, perfects: 0 };
+    return { loggedIn: false, username: null, streak: 0, best: 0, walks: 0, perfects: 0, flair: false };
   }
   const u = await readUser(ctx.store, player.userId);
   return {
@@ -109,6 +123,7 @@ async function meFor(ctx: GameCtx, player: Player): Promise<Me> {
     best: u.streak.best,
     walks: u.walks,
     perfects: u.perfects,
+    flair: u.flair,
   };
 }
 

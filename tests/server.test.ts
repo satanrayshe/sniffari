@@ -4,12 +4,14 @@ import {
   GameError,
   decodeRank,
   finishWalk,
+  flairText,
   getResults,
   getState,
   loadPuzzle,
   markStart,
   rankScore,
   resolvePostDate,
+  setFlairPreference,
   type GameCtx,
 } from '../src/server/core/game.ts';
 import { RESULTS_COMMENT, fallbackText, postDay, postTitle, resultsRoot, type RedditPort } from '../src/server/core/posts.ts';
@@ -223,4 +225,18 @@ test('post text tells old-Reddit readers what the game is', () => {
   const text = fallbackText(p);
   assert.match(text, new RegExp(`${p.leash}-step leash`));
   assert.match(text, /reddit\.com to play/);
+});
+
+test('streak flair is opt-in and remembered', async () => {
+  const store = new FakeStore();
+  const ctx = ctxAt(store, `${DATE}T10:00:00Z`);
+  const before = await getState(ctx, DATE, alice);
+  assert.equal(before.me.flair, false, 'off until the player turns it on');
+  await setFlairPreference(store, alice.userId, true);
+  const res = await finishWalk(ctx, DATE, alice, { path: shortWalk() });
+  assert.equal(res.me.flair, true);
+  assert.equal(flairText(res.me.streak), 'Sniffari: 1-day streak');
+  assert.equal(flairText(0), 'Sniffari walker');
+  await setFlairPreference(store, alice.userId, false);
+  assert.equal((await getState(ctx, DATE, alice)).me.flair, false);
 });
