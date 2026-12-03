@@ -46,7 +46,7 @@ A new walk is posted automatically every day at 00:00 UTC. Earlier posts stay pl
 - **Crowd map:** every dog's route that day as one paw-print heat map, the most-sniffed thing and the one most people missed.
 - **Top dogs:** the day's leaderboard (score, then fewer steps, then faster).
 - **Perfect walk:** one perfect route drawn over yours, shown only after you finish.
-- **Comment my result:** replies to the post's pinned results thread with a spoiler-free line such as `Sniffari #7 (Monday): 13 of 13 sniff points, 20/20 steps. Perfect walk`. It is posted from your account only when you tap it, and you see the exact text first.
+- **Comment my result:** replies to the post's pinned results thread with a spoiler-free line such as `Sniffari #7 (Monday): 13 of 13 sniff points, 18/20 steps. Perfect walk 🐾🐾🐾🐾🐾 · 3-day streak`. It is posted from your account only when you tap it, and you see the exact text first.
 - **Streaks:** finish each day's walk on its day to build a streak. You can choose to show it as user flair in the community (off unless you turn it on).
 
 You can play without logging in. Log in to save the walk, join the leaderboard and keep a streak; a walk finished as a guest is saved when you log in.
