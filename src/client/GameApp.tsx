@@ -270,6 +270,9 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       if (help || confirm || showResult || done) return;
+      // Let focused buttons handle Enter and Space themselves.
+      const onControl = e.target instanceof HTMLElement && e.target.closest('button, a, input, textarea') !== null;
+      if (onControl && (e.key === 'Enter' || e.key === ' ')) return;
       const end = walk.result.end;
       const size = puzzle.size;
       let target: number | null = null;
