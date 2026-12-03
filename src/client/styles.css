@@ -420,6 +420,13 @@ button {
   color: var(--muted);
 }
 
+.banner--challenge {
+  border-style: solid;
+  border-color: var(--accent);
+  color: var(--ink);
+  font-weight: 700;
+}
+
 .meters {
   display: grid;
   grid-template-columns: auto 1fr;
@@ -980,6 +987,89 @@ button {
 
 .switch[aria-checked='true'] .switch-knob {
   transform: translateX(18px);
+}
+
+.archive {
+  margin-top: 22px;
+}
+
+.archive h3 {
+  font-size: 15px;
+  margin-bottom: 6px;
+}
+
+.archive ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.archive-item {
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: var(--card);
+  text-align: left;
+  cursor: pointer;
+}
+
+.archive-num {
+  font-weight: 900;
+  color: var(--muted);
+}
+
+.archive-title {
+  font-weight: 700;
+}
+
+.archive-meta {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.result-head {
+  position: relative;
+}
+
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 46px;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.burst-paw {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  color: var(--gold);
+  opacity: 0;
+  animation: burst 1100ms ease-out 200ms forwards;
+}
+
+@keyframes burst {
+  0% {
+    transform: rotate(var(--a)) translateY(0) scale(0.4);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    transform: rotate(var(--a)) translateY(-90px) scale(1);
+    opacity: 0;
+  }
 }
 
 /* ------------------------------------------------------------------ splash */

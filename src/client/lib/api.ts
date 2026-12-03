@@ -1,4 +1,5 @@
 import type {
+  ArchiveResponse,
   FinishResponse,
   FlairResponse,
   ResultsResponse,
@@ -41,4 +42,5 @@ export const api = {
   share: (): Promise<ShareResponse> => call('/api/share', post({})),
   subscribe: (): Promise<SimpleResponse> => call('/api/subscribe', post({})),
   flair: (on: boolean): Promise<FlairResponse> => call('/api/flair', post({ on })),
+  archive: (): Promise<ArchiveResponse> => call('/api/archive'),
 };

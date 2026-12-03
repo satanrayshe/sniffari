@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
-import { context, showLoginPrompt, showToast } from '@devvit/web/client';
+import { context, getShareData, showLoginPrompt, showToast } from '@devvit/web/client';
 import type { DayStats, Me, MyWalk, StateResponse } from '../shared/api.ts';
 import { formatShort } from '../shared/dates.ts';
 import { OBJECT_INFO, colOf, isWalkable, rowOf, type PublicPuzzle } from '../shared/puzzle.ts';
@@ -13,6 +13,24 @@ import { track } from './lib/track.ts';
 import { useWalk, type StepEvent } from './lib/useWalk.ts';
 
 type Tip = 'walk' | 'sniff' | 'leash' | 'home' | null;
+
+/** A friend's score passed along in a shared link, if any. Untrusted: only shown as text. */
+function readChallenge(date: string, me: string | null): { from: string; score: number } | null {
+  try {
+    const raw = getShareData();
+    if (!raw) return null;
+    const v: unknown = JSON.parse(raw);
+    if (typeof v !== 'object' || v === null) return null;
+    const from = Reflect.get(v, 'from');
+    const score = Reflect.get(v, 'score');
+    if (Reflect.get(v, 'kind') !== 'challenge' || Reflect.get(v, 'date') !== date) return null;
+    if (typeof from !== 'string' || !/^[A-Za-z0-9_-]{3,20}$/.test(from) || from === me) return null;
+    if (typeof score !== 'number' || !Number.isInteger(score) || score < 0 || score > 99) return null;
+    return { from, score };
+  } catch {
+    return null;
+  }
+}
 
 const TIP_TEXT: Record<Exclude<Tip, null>, string> = {
   walk: 'Tap a glowing square next to your dog, or drag, to start the walk.',
@@ -84,6 +102,8 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
   const [busy, setBusy] = useState(false);
   const [tip, setTip] = useState<Tip>(() => (initial.mine || storage.tipsDone() ? null : 'walk'));
   const [message, setMessage] = useState('');
+  const [sniffing, setSniffing] = useState(false);
+  const [challenge] = useState(() => readChallenge(date, initial.me.username));
   const seenTips = useRef(new Set<Tip>());
   const started = useRef(false);
   const dragging = useRef(false);
@@ -163,6 +183,8 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
         setMessage(`Sniffed ${names.join(', ')}. ${ev.result.score} points, ${left} steps left.`);
         track.progress(ev.result.score, puzzle.par);
         showTip('sniff');
+        setSniffing(true);
+        window.setTimeout(() => setSniffing(false), 700);
       } else if (ev.kind === 'undo') {
         setMessage(`Stepped back. ${left} steps left.`);
       } else if (ev.kind === 'clear') {
@@ -295,6 +317,11 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
         </button>
       </header>
 
+      {challenge && !done && (
+        <p className="banner banner--challenge">
+          u/{challenge.from} scored {challenge.score} on this walk. Can you out-sniff them?
+        </p>
+      )}
       {!initial.isToday && <p className="banner">This walk is from {formatShort(date)}. Finishing it counts for that day, not your streak.</p>}
 
       <section className="meters" aria-label="Walk status">
@@ -327,7 +354,7 @@ function Play({ initial }: { initial: StateResponse }): ReactElement {
             reach={done ? null : walk.reach}
             next={done ? new Set() : walk.next}
             pops={walk.pops}
-            happy={r.atHome && r.steps > 0}
+            happy={sniffing || (r.atHome && r.steps > 0)}
             onCellDown={done ? undefined : onCellDown}
             onCellEnter={onCellEnter}
             onRelease={() => {

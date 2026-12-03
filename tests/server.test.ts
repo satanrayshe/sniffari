@@ -5,6 +5,7 @@ import {
   decodeRank,
   finishWalk,
   flairText,
+  getArchive,
   getResults,
   getState,
   loadPuzzle,
@@ -239,4 +240,21 @@ test('streak flair is opt-in and remembered', async () => {
   assert.equal(flairText(0), 'Sniffari walker');
   await setFlairPreference(store, alice.userId, false);
   assert.equal((await getState(ctx, DATE, alice)).me.flair, false);
+});
+
+test('earlier walks list the newest days first and mark the ones you walked', async () => {
+  const store = new FakeStore();
+  const port = fakePort();
+  for (const d of ['2026-12-01', '2026-12-02', '2026-12-03']) await postDay(store, port, d, { force: false });
+  await finishWalk(ctxAt(store, '2026-12-02T10:00:00Z'), '2026-12-02', alice, { path: shortWalk('2026-12-02') });
+  const list = await getArchive(ctxAt(store, '2026-12-03T10:00:00Z'), alice);
+  assert.deepEqual(
+    list.map((w) => [w.number, w.walked]),
+    [
+      [3, false],
+      [2, true],
+      [1, false],
+    ],
+  );
+  assert.equal(list[0]?.postId, 't3_p3');
 });

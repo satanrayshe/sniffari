@@ -9,6 +9,7 @@ import {
   GameError,
   finishWalk,
   flairText,
+  getArchive,
   setFlairPreference,
   getResults,
   getState,
@@ -97,6 +98,15 @@ api.get('/results', async (c) => {
   } catch (err) {
     console.error('results failed', err);
     return c.json(fail('Could not load the results.'), 500);
+  }
+});
+
+api.get('/archive', async (c) => {
+  try {
+    return c.json({ type: 'archive', walks: await getArchive(gameCtx(), await currentPlayer()) });
+  } catch (err) {
+    console.error('archive failed', err);
+    return c.json(fail('Could not load earlier walks.'), 500);
   }
 });
 

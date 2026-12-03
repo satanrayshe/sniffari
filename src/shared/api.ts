@@ -85,3 +85,7 @@ export type ShareResponse = { ok: boolean; message: string; text: string };
 export type SimpleResponse = { ok: boolean; message: string };
 
 export type FlairResponse = { ok: boolean; message: string; flair: boolean };
+
+export type ArchiveEntry = { date: string; number: number; title: string; postId: string; walked: boolean };
+
+export type ArchiveResponse = { type: 'archive'; walks: ArchiveEntry[] };

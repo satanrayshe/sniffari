@@ -2,6 +2,7 @@
 // the crowd map. No Devvit imports, so it runs in tests with a fake store.
 
 import type {
+  ArchiveEntry,
   DayStats,
   FinishResponse,
   LeaderRow,
@@ -360,4 +361,19 @@ export async function readWalk(store: Store, date: string, userId: string): Prom
 export async function streakFor(ctx: GameCtx, userId: string): Promise<number> {
   const u = await readUser(ctx.store, userId);
   return liveStreak(u.streak, utcDate(ctx.now));
+}
+
+/** The most recent days that have a post, newest first, for the "earlier walks" list. */
+export async function getArchive(ctx: GameCtx, player: Player, limit = 7): Promise<ArchiveEntry[]> {
+  const days = await ctx.store.zRange(K.days, 0, limit - 1, { by: 'rank', reverse: true });
+  const out: ArchiveEntry[] = [];
+  for (const { member: date } of days) {
+    if (!isDateString(date)) continue;
+    const postId = await ctx.store.get(K.dayPost(date));
+    if (!postId) continue;
+    const p = await loadPuzzle(ctx.store, date);
+    const walked = player.userId ? Boolean(await ctx.store.hGet(K.walks(date), player.userId)) : false;
+    out.push({ date, number: p.number, title: p.title, postId, walked });
+  }
+  return out;
 }

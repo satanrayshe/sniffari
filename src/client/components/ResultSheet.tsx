@@ -2,9 +2,9 @@
 // and one perfect walk. One clear next step: comment, share or come back tomorrow.
 
 import { useEffect, useState, type ReactElement } from 'react';
-import { showShareSheet, showToast } from '@devvit/web/client';
-import type { DayStats, Me, MyWalk, ResultsResponse } from '../../shared/api.ts';
-import { weekdayName } from '../../shared/dates.ts';
+import { navigateTo, showShareSheet, showToast } from '@devvit/web/client';
+import type { ArchiveEntry, DayStats, Me, MyWalk, ResultsResponse } from '../../shared/api.ts';
+import { formatShort, weekdayName } from '../../shared/dates.ts';
 import { OBJECT_INFO, type PublicPuzzle } from '../../shared/puzzle.ts';
 import { formatSecs, rating, shareText } from '../../shared/share.ts';
 import { api } from '../lib/api.ts';
@@ -77,6 +77,20 @@ export function ResultSheet(props: Props): ReactElement {
   const [busy, setBusy] = useState(false);
   const [joined, setJoined] = useState(false);
   const [flair, setFlair] = useState(me.flair);
+  const [archive, setArchive] = useState<ArchiveEntry[]>([]);
+
+  useEffect(() => {
+    let alive = true;
+    api
+      .archive()
+      .then((a) => {
+        if (alive) setArchive(a.walks.filter((w) => w.date !== puzzle.date));
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [puzzle.date]);
 
   useEffect(() => {
     let alive = true;
@@ -158,7 +172,11 @@ export function ResultSheet(props: Props): ReactElement {
 
   const doShareSheet = async (): Promise<void> => {
     try {
-      await showShareSheet({ title: `Sniffari #${puzzle.number}`, text });
+      await showShareSheet({
+        title: `Sniffari #${puzzle.number}`,
+        text: `${text}\nCan you out-sniff me?`,
+        data: JSON.stringify({ kind: 'challenge', date: puzzle.date, score: mine.score, from: me.username ?? '' }),
+      });
       track.action('share_sheet');
     } catch {
       showToast('Sharing is not available here.');
@@ -172,6 +190,15 @@ export function ResultSheet(props: Props): ReactElement {
           <p className="eyebrow">
             Sniffari #{puzzle.number} · {puzzle.title}
           </p>
+          {r.paws === 5 && (
+            <div className="burst" aria-hidden="true">
+              {Array.from({ length: 10 }, (_, i) => (
+                <svg key={i} viewBox="-12 -12 24 24" className="burst-paw" style={{ ['--a' as string]: `${i * 36}deg` }}>
+                  <Paw x={0} y={0} r={10} fill="currentColor" />
+                </svg>
+              ))}
+            </div>
+          )}
           <div className="paws" aria-label={`${r.paws} of 5 paws`}>
             {[1, 2, 3, 4, 5].map((i) => (
               <svg key={i} viewBox="-12 -12 24 24" className={i <= r.paws ? 'paw on' : 'paw'} aria-hidden="true">
@@ -347,6 +374,26 @@ export function ResultSheet(props: Props): ReactElement {
             Back to the map
           </button>
         </section>
+
+        {archive.length > 0 && props.subreddit && (
+          <section className="archive" aria-label="Earlier walks">
+            <h3>Earlier walks</h3>
+            <ul>
+              {archive.map((w) => (
+                <li key={w.date}>
+                  <button
+                    className="archive-item"
+                    onClick={() => navigateTo(`https://www.reddit.com/r/${props.subreddit}/comments/${w.postId.replace(/^t3_/, '')}`)}
+                  >
+                    <span className="archive-num">#{w.number}</span>
+                    <span className="archive-title">{w.title}</span>
+                    <span className="archive-meta">{w.walked ? 'walked' : formatShort(w.date)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );
