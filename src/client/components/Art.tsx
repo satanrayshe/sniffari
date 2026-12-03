@@ -66,12 +66,13 @@ export function Thing({ kind }: { kind: ObjectKind }): ReactElement {
     case 'bin':
       return (
         <g>
-          <ellipse cx="54" cy="64" rx="26" ry="8" fill="#000" opacity="0.15" />
-          <circle cx="50" cy="50" r="28" fill="#4a6b5d" />
-          <circle cx="50" cy="50" r="22" fill="#5f8a77" />
-          <circle cx="50" cy="50" r="15" fill="#3c574b" />
-          <path d="M40 46 l9 -6 l5 8 z" fill="#f4e6c8" />
-          <rect x="52" y="50" width="10" height="7" rx="2" fill="#e85d4a" transform="rotate(18 57 53)" />
+          <ellipse cx="54" cy="66" rx="26" ry="8" fill="#000" opacity="0.15" />
+          <circle cx="50" cy="50" r="28" fill="#5d7f70" />
+          <circle cx="50" cy="50" r="23" fill="#8fb5a3" />
+          <circle cx="50" cy="50" r="16" fill="#3f564b" />
+          <rect x="42" y="20" width="16" height="7" rx="3.5" fill="#3f564b" />
+          <path d="M41 47 l9 -7 l5 9 z" fill="#f4e6c8" />
+          <rect x="51" y="50" width="11" height="7" rx="2" fill="#e85d4a" transform="rotate(18 56 53)" />
           <circle cx="44" cy="57" r="3.5" fill="#f0c05a" />
         </g>
       );

@@ -282,7 +282,11 @@ export function MapView(props: Props): ReactElement {
 
       {/* The dog */}
       {props.showDog !== false && (
-        <g className="dog-pos" style={{ transform: `translate(${dx - C / 2}px, ${dy - C / 2}px)` }}>
+        <g
+          className="dog-pos"
+          transform={`translate(${dx - C / 2} ${dy - C / 2})`}
+          style={{ transform: `translate(${dx - C / 2}px, ${dy - C / 2}px)` }}
+        >
           <g className="dog-bob">
             <Dog happy={props.happy ?? false} />
           </g>
